@@ -34,7 +34,7 @@ pub const World = struct {
                 // const noise_scale: f32 = 0.1; // No longer needed for simple_noise_2d
                 // const x_f32: f32 = @floatFromInt(x_idx); // No longer needed
                 // const y_f32: f32 = @floatFromInt(y_idx); // No longer needed
-                const noise_val = tools.simple_noise_2d(
+                const noise_val = tools.simpleNoise2d(
                     x_idx,
                     y_idx,
                     current_noise_seed,
@@ -105,7 +105,7 @@ test "terrain distribution" {
         const x_idx = tile.index.x;
         const y_idx = tile.index.y;
 
-        const noise_val = tools.simple_noise_2d(
+        const noise_val = tools.simpleNoise2d(
             x_idx,
             y_idx,
             world.noise_seed, // Use the world's noise_seed

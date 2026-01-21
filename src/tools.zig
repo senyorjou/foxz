@@ -1,7 +1,7 @@
 const std = @import("std");
 
 // Simple hash function for consistent pseudo-random values
-fn simple_hash(x: i32, y: i32, seed: u64) u64 {
+fn simpleHash(x: i32, y: i32, seed: u64) u64 {
     // A very simple coordinate hash
     var h = seed;
     h += @as(u64, @intCast(x)) * 73856093; // Large prime
@@ -11,8 +11,8 @@ fn simple_hash(x: i32, y: i32, seed: u64) u64 {
 }
 
 // Simple deterministic noise function returning a float between 0.0 and 1.0
-pub fn simple_noise_2d(x: i32, y: i32, seed: u64) f32 {
-    const hashed_value = simple_hash(x, y, seed);
+pub fn simpleNoise2d(x: i32, y: i32, seed: u64) f32 {
+    const hashed_value = simpleHash(x, y, seed);
     // Scale the u64 hash to f32 between 0.0 and 1.0
     const scaled_hash_u64: u64 = hashed_value % 65536;
     const scaled_hash_f32: f32 = @floatFromInt(scaled_hash_u64); // This should be correct
