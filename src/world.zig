@@ -16,6 +16,7 @@ pub const World = struct {
 
     pub fn init(screen_size: types.IntVector2, tile_size: i32) !World {
         const allocator = std.heap.page_allocator;
+        const current_noise_seed: u64 = 12345; // Local variable for noise seed
         const origin = types.IntVector2.init(20, 60); // Reverted to previous origin
         const map_area_width = screen_size.x - (origin.x * 2);
         const map_area_height = screen_size.y - origin.y - 20;
@@ -30,25 +31,30 @@ pub const World = struct {
             for (0..map_width) |x_idx_usize| {
                 const x_idx: i32 = @intCast(x_idx_usize);
                 // Randomly select one of the three defined TerrainType
-                const noise_scale: f32 = 0.1; // Adjust this value to change noise frequency
-                const noise_val = tools.value_noise_2d(
-                    @as(f32, @intToFloat(f32, x_idx)) * noise_scale,
-                    @as(f32, @intToFloat(f32, y_idx)) * noise_scale,
-                    self.noise_seed,
+                // const noise_scale: f32 = 0.1; // No longer needed for simple_noise_2d
+                // const x_f32: f32 = @floatFromInt(x_idx); // No longer needed
+                // const y_f32: f32 = @floatFromInt(y_idx); // No longer needed
+                const noise_val = tools.simple_noise_2d(
+                    x_idx,
+                    y_idx,
+                    current_noise_seed,
                 );
 
                 var terrain_type: types.TerrainType = undefined;
-                var color: rl.Color = undefined;
+                var selected_color: rl.Color = undefined; // Use a new variable for the final color
 
                 if (noise_val < 0.3) {
                     terrain_type = types.TerrainType.Water;
-                    color = types.TerrainColors.blue;
+                    const shade_idx = tools.getRandomMaxT(usize, types.TerrainColors.blue_shades.len - 1);
+                    selected_color = types.TerrainColors.blue_shades[shade_idx];
                 } else if (noise_val < 0.6) {
                     terrain_type = types.TerrainType.Grass;
-                    color = types.TerrainColors.green;
+                    const shade_idx = tools.getRandomMaxT(usize, types.TerrainColors.green_shades.len - 1);
+                    selected_color = types.TerrainColors.green_shades[shade_idx];
                 } else {
                     terrain_type = types.TerrainType.Soil;
-                    color = types.TerrainColors.brown;
+                    const shade_idx = tools.getRandomMaxT(usize, types.TerrainColors.brown_shades.len - 1);
+                    selected_color = types.TerrainColors.brown_shades[shade_idx];
                 }
 
                 try tiles.append(Tile.init(
@@ -57,7 +63,7 @@ pub const World = struct {
                     origin.y + (y_idx * tile_size), // Screen y
                     tile_size - 1, // width (side)
                     tile_size - 1, // height (side)
-                    color,
+                    selected_color, // Use the selected shade
                 ));
             }
         }
@@ -68,7 +74,7 @@ pub const World = struct {
             .height = @intCast(map_height),
             .tile_size = tile_size,
             .tiles = tiles,
-            .noise_seed = 12345, // Initializing noise_seed
+            .noise_seed = current_noise_seed, // Assign local variable to struct field
         };
     }
 
