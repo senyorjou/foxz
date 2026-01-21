@@ -43,15 +43,15 @@ pub const World = struct {
                 var terrain_type: types.TerrainType = undefined;
                 var selected_color: rl.Color = undefined; // Use a new variable for the final color
 
-                if (noise_val < 0.3) {
+                if (noise_val < 0.15) { // Target 20% water
                     terrain_type = types.TerrainType.Water;
                     const shade_idx = tools.getRandomMaxT(usize, types.TerrainColors.blue_shades.len - 1);
                     selected_color = types.TerrainColors.blue_shades[shade_idx];
-                } else if (noise_val < 0.6) {
+                } else if (noise_val < 0.55) { // Target 40% grass (cumulative 60%)
                     terrain_type = types.TerrainType.Grass;
                     const shade_idx = tools.getRandomMaxT(usize, types.TerrainColors.green_shades.len - 1);
                     selected_color = types.TerrainColors.green_shades[shade_idx];
-                } else {
+                } else { // Target 40% soil
                     terrain_type = types.TerrainType.Soil;
                     const shade_idx = tools.getRandomMaxT(usize, types.TerrainColors.brown_shades.len - 1);
                     selected_color = types.TerrainColors.brown_shades[shade_idx];
@@ -104,27 +104,38 @@ test "terrain distribution" {
         // Re-calculate noise value for the tile's position to determine its type
         const x_idx = tile.index.x;
         const y_idx = tile.index.y;
-        
+
         const noise_val = tools.simple_noise_2d(
             x_idx,
             y_idx,
             world.noise_seed, // Use the world's noise_seed
         );
 
-        if (noise_val < 0.3) {
+        if (noise_val < 0.2) { // Water threshold
             water_count += 1;
-        } else if (noise_val < 0.6) {
+        } else if (noise_val < 0.6) { // Grass threshold
             grass_count += 1;
-        } else {
+        } else { // Soil threshold
             soil_count += 1;
         }
     }
 
     const total_tiles = world.tiles.items.len;
-    std.debug.print("Total tiles: {}\n", .{total_tiles});
-    std.debug.print("Water: {} ({d:.2}%)\n", .{water_count, @as(f32, @floatFromInt(water_count)) / total_tiles * 100});
-    std.debug.print("Grass: {} ({d:.2}%)\n", .{grass_count, @as(f32, @floatFromInt(grass_count)) / total_tiles * 100});
-    std.debug.print("Soil: {} ({d:.2}%)\n", .{soil_count, @as(f32, @floatFromInt(soil_count)) / total_tiles * 100});
+    // Target percentages
+    const target_water_pct: f32 = 20.0;
+    const target_grass_pct: f32 = 40.0;
+    const target_soil_pct: f32 = 40.0;
+    const tolerance: f32 = 5.0; // +/- 5% tolerance
 
-    // Assertions will go here in the next step
+    const water_pct = @as(f32, @floatFromInt(water_count)) / @as(f32, @floatFromInt(total_tiles)) * 100;
+    const grass_pct = @as(f32, @floatFromInt(grass_count)) / @as(f32, @floatFromInt(total_tiles)) * 100;
+    const soil_pct = @as(f32, @floatFromInt(soil_count)) / @as(f32, @floatFromInt(total_tiles)) * 100;
+
+    std.debug.print("Water: {} ({d:.2}%)\n", .{ water_count, water_pct });
+    std.debug.print("Grass: {} ({d:.2}%)\n", .{ grass_count, grass_pct });
+    std.debug.print("Soil: {} ({d:.2}%)\n", .{ soil_count, soil_pct });
+
+    try std.testing.expectApproxEqAbs(target_water_pct, water_pct, tolerance);
+    try std.testing.expectApproxEqAbs(target_grass_pct, grass_pct, tolerance);
+    try std.testing.expectApproxEqAbs(target_soil_pct, soil_pct, tolerance);
 }
