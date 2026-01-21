@@ -19,7 +19,7 @@ Sub-tasks:
 3. Randomly Assign Terrain Types and Colors:
     - Within the grid generation loop in `World.init`, randomly select one of the three defined `TerrainType` for each tile.
     - Assign the corresponding base color to the tile.
-Done: false
+Done: true
 
 ---
 Commit work done after each subtask.
