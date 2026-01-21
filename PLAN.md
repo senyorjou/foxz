@@ -79,4 +79,4 @@ Sub-tasks:
     - Use `std.testing.expectApproxEqAbs` or similar to assert that these percentages are close to the target distribution.
 3. Adjust Noise Thresholds:
     - Based on the test results, adjust the `noise_val` thresholds in `World.init` (0.3, 0.6) until the desired distribution is achieved.
-Done: false
+Done: true
