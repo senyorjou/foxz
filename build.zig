@@ -52,5 +52,30 @@ pub fn build(b: *std.Build) !void {
     const run_step = b.step("run", "Run foxsz");
     run_step.dependOn(&run_cmd.step);
 
+    // Add a test step that links raylib
+    const test_module = b.addModule("world_test_module", .{
+        .root_source_file = b.path("src/world.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+
+    const test_exe = b.addTest(.{
+        .name = "world_tests",
+        .root_module = test_module,
+    });
+
+    test_exe.linkLibrary(raylib_artifact);
+    test_module.addImport("raylib", raylib);
+    // test_exe.root_module.addImport("raylib", raylib); // Not needed if test_module already imports raylib directly
+
+    // b.installArtifact(test_exe); // Optional: install test executable
+
+    const test_step = b.step("test", "Run unit tests");
+    test_step.dependOn(&test_exe.step);
+
+    // Make the test step print its stdout/stderr
+    const run_test_cmd = b.addRunArtifact(test_exe);
+    test_step.dependOn(&run_test_cmd.step);
+
     b.installArtifact(exe);
 }
