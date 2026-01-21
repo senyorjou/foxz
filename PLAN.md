@@ -61,3 +61,22 @@ Sub-tasks:
 3. Assign Selected Shade to Tile:
     - Assign the randomly selected shade to the tile's color.
 Done: true
+
+---
+
+Task: Verify Terrain Distribution with Tests
+Details:
+- Ensure the terrain generation produces a diverse distribution of `Water`, `Grass`, and `Soil` tiles.
+- The distribution should roughly match target percentages (e.g., 20% Water, 40% Grass, 40% Soil).
+- Tests will be used to validate the generated distribution.
+Sub-tasks:
+1. Create a Test Function for `World.init`:
+    - Write a new test function in `src/world.zig` to test the terrain distribution.
+    - Initialize a `World` instance with a known `screen_size` and `tile_size`.
+    - Iterate through the `world.tiles` to count the occurrences of each `TerrainType`.
+2. Assert Distribution Percentages:
+    - Calculate the percentage of each `TerrainType` based on the counts.
+    - Use `std.testing.expectApproxEqAbs` or similar to assert that these percentages are close to the target distribution.
+3. Adjust Noise Thresholds:
+    - Based on the test results, adjust the `noise_val` thresholds in `World.init` (0.3, 0.6) until the desired distribution is achieved.
+Done: false
