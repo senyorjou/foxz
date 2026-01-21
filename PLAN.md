@@ -98,7 +98,7 @@ Sub-tasks:
     - Understand how 2D Perlin noise is typically implemented.
     - Identify key components needed: Permutation table, Gradient vectors, Interpolation function.
     - Determine the input and output range/behavior of the Perlin noise function.
-Done: false
+Done: true
 2. Design Perlin Noise Implementation in `tools.zig`:
     - Based on research, outline the structure of the `perlinNoise2d(x: f32, y: f32, seed: u64) f32` function signature.
     - Define helper functions/data needed (e.g., permutation table, gradient vectors).
