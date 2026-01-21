@@ -51,4 +51,13 @@ Details:
 
 - Enhance each terrain type (brown, green, blue) by introducing multiple shades of its base color.
 - The goal is to make the terrain look less uniform and more visually diverse, reflecting natural variations within soil, grass, and water areas.
-  Done: false
+Sub-tasks:
+1. Define Shade Variations:
+    - For each `TerrainType` (Soil, Grass, Water), define an array or slice of `rl.Color` values representing different shades (e.g., 3-5 shades per type).
+    - These shade arrays should be placed in `src/types.zig` alongside `TerrainColors`.
+2. Integrate Shade Selection into World.init:
+    - In the grid generation loop within `World.init`, after determining the `TerrainType` for a tile, select one of its defined shades.
+    - This selection could be a simple random choice from the shade array for that terrain type.
+3. Assign Selected Shade to Tile:
+    - Assign the randomly selected shade to the tile's color.
+Done: false
