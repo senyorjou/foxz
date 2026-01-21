@@ -88,3 +88,43 @@ pub const World = struct {
         self.tiles.deinit();
     }
 };
+
+test "terrain distribution" {
+    const test_screen_size = types.IntVector2.init(800, 600);
+    const test_tile_size = 20;
+
+    var world = try World.init(test_screen_size, test_tile_size);
+    defer world.deinit();
+
+    var water_count: usize = 0;
+    var grass_count: usize = 0;
+    var soil_count: usize = 0;
+
+    for (world.tiles.items) |tile| {
+        // Re-calculate noise value for the tile's position to determine its type
+        const x_idx = tile.index.x;
+        const y_idx = tile.index.y;
+        
+        const noise_val = tools.simple_noise_2d(
+            x_idx,
+            y_idx,
+            world.noise_seed, // Use the world's noise_seed
+        );
+
+        if (noise_val < 0.3) {
+            water_count += 1;
+        } else if (noise_val < 0.6) {
+            grass_count += 1;
+        } else {
+            soil_count += 1;
+        }
+    }
+
+    const total_tiles = world.tiles.items.len;
+    std.debug.print("Total tiles: {}\n", .{total_tiles});
+    std.debug.print("Water: {} ({d:.2}%)\n", .{water_count, @as(f32, @floatFromInt(water_count)) / total_tiles * 100});
+    std.debug.print("Grass: {} ({d:.2}%)\n", .{grass_count, @as(f32, @floatFromInt(grass_count)) / total_tiles * 100});
+    std.debug.print("Soil: {} ({d:.2}%)\n", .{soil_count, @as(f32, @floatFromInt(soil_count)) / total_tiles * 100});
+
+    // Assertions will go here in the next step
+}
