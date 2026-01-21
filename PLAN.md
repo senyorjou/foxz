@@ -1,39 +1,54 @@
 # Project Plan
 
 This document outlines the tasks for developing the terrain generation project.
-
----
-Task: Create an initial terrain map
-Details:
-- Generate a map filled entirely with tiles, leaving no empty spaces.
-- Tiles should be of three types: brown (soil), green (grass), and blue (water).
-- Use random distribution for now, ensuring all map spaces are covered.
-Sub-tasks:
-1. Define Terrain Types and Colors:
-    - Create an enum or similar structure (e.g., `TerrainType`) to represent `Soil`, `Grass`, and `Water` terrain types.
-    - Define base `rl.Color` constants for each of these terrain types (brown, green, blue).
-2. Modify World.init for Grid-Based Map:
-    - Revert `World.init` from generating random irregular tiles to generating a grid-based map.
-    - Ensure all cells in the grid are filled with a tile.
-    - Re-introduce `tile_size` parameter to `World.init` and its call in `main.zig`.
-3. Randomly Assign Terrain Types and Colors:
-    - Within the grid generation loop in `World.init`, randomly select one of the three defined `TerrainType` for each tile.
-    - Assign the corresponding base color to the tile.
-Done: true
-
----
 Commit work done after each subtask.
 
 ---
+
+Task: Create an initial terrain map
+Details:
+
+- Generate a map filled entirely with tiles, leaving no empty spaces.
+- Tiles should be of three types: brown (soil), green (grass), and blue (water).
+- Use random distribution for now, ensuring all map spaces are covered.
+  Sub-tasks:
+
+1. Define Terrain Types and Colors:
+   - Create an enum or similar structure (e.g., `TerrainType`) to represent `Soil`, `Grass`, and `Water` terrain types.
+   - Define base `rl.Color` constants for each of these terrain types (brown, green, blue).
+2. Modify World.init for Grid-Based Map:
+   - Revert `World.init` from generating random irregular tiles to generating a grid-based map.
+   - Ensure all cells in the grid are filled with a tile.
+   - Re-introduce `tile_size` parameter to `World.init` and its call in `main.zig`.
+3. Randomly Assign Terrain Types and Colors: - Within the grid generation loop in `World.init`, randomly select one of the three defined `TerrainType` for each tile. - Assign the corresponding base color to the tile.
+   Done: true
+
+---
+
 Task: Group similar terrain tiles
 Details:
+
 - Modify the terrain generator to ensure similar terrain types (soil, grass, water) appear in contiguous groups.
 - Avoid completely random distribution of tile types; instead, aim for a more organic, clustered appearance for different terrain features.
+Sub-tasks:
+1. Implement Noise Generation Algorithm:
+    - Introduce a noise generation algorithm (e.g., Perlin noise, Simplex noise, or a basic cellular automaton) to create a more organic distribution pattern.
+    - Consider adding a new utility module for noise generation, or extending `tools.zig`.
+2. Map Noise Values to Terrain Types:
+    - Divide the range of possible noise values into thresholds, each corresponding to a `TerrainType`.
+    - Example: noise < 0.3 = Water, 0.3 <= noise < 0.6 = Grass, noise >= 0.6 = Soil.
+3. Integrate Noise into World.init:
+    - In the grid generation loop within `World.init`, calculate the noise value for each tile's (x, y) coordinates.
+    - Use the noise value and defined thresholds to assign the `TerrainType` and its corresponding base color.
+4. Remove Random Terrain Assignment:
+    - Remove the previous random selection logic for `TerrainType` from `World.init`.
 Done: false
 
 ---
+
 Task: Implement varied color shades for terrain
 Details:
+
 - Enhance each terrain type (brown, green, blue) by introducing multiple shades of its base color.
 - The goal is to make the terrain look less uniform and more visually diverse, reflecting natural variations within soil, grass, and water areas.
-Done: false
+  Done: false
