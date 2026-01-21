@@ -1,4 +1,5 @@
 const std = @import("std");
+const rl = @import("raylib");
 
 pub const IntVector2 = struct {
     x: i32,
@@ -11,6 +12,18 @@ pub const IntVector2 = struct {
     pub fn equal(self: IntVector2, other: IntVector2) bool {
         return self.x == other.x and self.y == other.y;
     }
+};
+
+pub const TerrainType = enum {
+    Soil,
+    Grass,
+    Water,
+};
+
+pub const TerrainColors = struct {
+    pub const brown = rl.Color.init(139, 69, 19, 255); // A standard brown
+    pub const green = rl.Color.init(34, 139, 34, 255); // A standard forest green
+    pub const blue = rl.Color.init(65, 105, 225, 255); // A standard royal blue
 };
 
 test "expect both declarations of IntVector2 to be equal" {
