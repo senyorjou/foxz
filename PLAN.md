@@ -60,4 +60,4 @@ Sub-tasks:
     - This selection could be a simple random choice from the shade array for that terrain type.
 3. Assign Selected Shade to Tile:
     - Assign the randomly selected shade to the tile's color.
-Done: false
+Done: true
