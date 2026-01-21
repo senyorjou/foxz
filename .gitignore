@@ -1,0 +1,37 @@
+# Zig build artifacts
+zig-out/
+.zig-cache/
+
+# Dependency files (managed by build.zig.zon)
+# zig-cache/ already covers this, but sometimes explicit for clarity
+# .zig.zon.lock # If using a lock file
+
+# Editor/IDE specific files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp # Vim swap files
+*~    # Emacs backup files
+
+# Operating System files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+.directory
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+
+# Test specific files
+# test_*.zig.o
+
+# Binaries from running tests manually
+# test_exe
+
+# If you generate documentation
+docs/
