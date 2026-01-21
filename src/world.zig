@@ -1,7 +1,5 @@
 const std = @import("std");
 const rl = @import("raylib");
-
-const Bg = @import("bg.zig").Bg;
 const types = @import("types.zig");
 const Tile = @import("tile.zig").Tile;
 const tools = @import("tools.zig");
