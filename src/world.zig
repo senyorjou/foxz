@@ -28,8 +28,15 @@ pub const World = struct {
             const y_idx: i32 = @intCast(y_idx_usize);
             for (0..map_width) |x_idx_usize| {
                 const x_idx: i32 = @intCast(x_idx_usize);
-                // For now, we'll use the alternating green/brown. Will be replaced by terrain types.
-                const color = if (@rem((x_idx + y_idx), 2) == 0) rl.Color.init(100, 200, 100, 255) else rl.Color.init(150, 100, 50, 255);
+                // Randomly select one of the three defined TerrainType
+                const terrain_type_idx = tools.getRandomMaxT(u8, @intCast(@typeInfo(types.TerrainType).Enum.fields.len - 1));
+                const terrain_type: types.TerrainType = @intToEnum(types.TerrainType, terrain_type_idx);
+
+                const color = switch (terrain_type) {
+                    .Soil => types.TerrainColors.brown,
+                    .Grass => types.TerrainColors.green,
+                    .Water => types.TerrainColors.blue,
+                };
 
                 try tiles.append(Tile.init(
                     types.IntVector2.init(x_idx, y_idx), // Index in grid
