@@ -35,3 +35,12 @@ zig build
 zig build run
 ```
 
+## Code Formatting
+
+To ensure consistent code style across the project, use the `zig fmt` tool. Run the following command from the project's root directory:
+
+```bash
+zig fmt src/
+```
+
+This will automatically format all `.zig` files in the `src/` directory. It is recommended to run this command before committing any changes.
