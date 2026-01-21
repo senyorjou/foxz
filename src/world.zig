@@ -13,44 +13,40 @@ pub const World = struct {
     tile_size: i32,
     tiles: std.array_list.Managed(Tile),
 
-    pub fn init(screen_size: types.IntVector2) !World {
+    pub fn init(screen_size: types.IntVector2, tile_size: i32) !World {
         const allocator = std.heap.page_allocator;
-        const origin = types.IntVector2.init(0, 0); // Tiles will be positioned relative to screen_size directly
-        const max_width = screen_size.x;
-        const max_height = screen_size.y;
-        const num_tiles = 150;
+        const origin = types.IntVector2.init(20, 60); // Reverted to previous origin
+        const map_area_width = screen_size.x - (origin.x * 2);
+        const map_area_height = screen_size.y - origin.y - 20;
+
+        const map_width: usize = @intCast(@divFloor(map_area_width, tile_size));
+        const map_height: usize = @intCast(@divFloor(map_area_height, tile_size));
 
         var tiles = std.array_list.Managed(Tile).init(allocator);
 
-        for (0..num_tiles) |_| {
-            const min_dim = 3;
-            const max_dim = 30;
+        for (0..map_height) |y_idx_usize| {
+            const y_idx: i32 = @intCast(y_idx_usize);
+            for (0..map_width) |x_idx_usize| {
+                const x_idx: i32 = @intCast(x_idx_usize);
+                // For now, we'll use the alternating green/brown. Will be replaced by terrain types.
+                const color = if (@rem((x_idx + y_idx), 2) == 0) rl.Color.init(100, 200, 100, 255) else rl.Color.init(150, 100, 50, 255);
 
-            const tile_width = tools.getRandomMaxT(i32, max_dim - min_dim) + min_dim;
-            const tile_height = tools.getRandomMaxT(i32, max_dim - min_dim) + min_dim;
-
-            const tile_x = tools.getRandomMaxT(i32, max_width - tile_width);
-            const tile_y = tools.getRandomMaxT(i32, max_height - tile_height);
-
-            const color = if (tools.getRandomMaxT(u8, 1) == 0) rl.Color.init(100, 200, 100, 255) else rl.Color.init(150, 100, 50, 255); // Green or Brown
-
-            try tiles.append(Tile.init(
-                types.IntVector2.init(tile_x, tile_y), // Position on screen
-                tile_x,
-                tile_y,
-                tile_width,
-                tile_height,
-                color,
-            ));
+                try tiles.append(Tile.init(
+                    types.IntVector2.init(x_idx, y_idx), // Index in grid
+                    origin.x + (x_idx * tile_size), // Screen x
+                    origin.y + (y_idx * tile_size), // Screen y
+                    tile_size - 1, // width (side)
+                    tile_size - 1, // height (side)
+                    color,
+                ));
+            }
         }
 
-        // The World struct's width, height, tile_size are no longer relevant for irregular tiles.
-        // We'll keep them but they won't represent a grid.
         return World{
             .origin = origin,
-            .width = screen_size.x, // Store screen_size for potential future use
-            .height = screen_size.y,
-            .tile_size = 1, // Not used
+            .width = @intCast(map_width),
+            .height = @intCast(map_height),
+            .tile_size = tile_size,
             .tiles = tiles,
         };
     }

@@ -12,7 +12,7 @@ pub fn main() anyerror!void {
 
     const screen_size = types.IntVector2.init(800, 600);
 
-    var world = try World.init(screen_size);
+    var world = try World.init(screen_size, 20);
     defer world.deinit(); // Deinitialize world
     var game = try Game.init(world);
 
