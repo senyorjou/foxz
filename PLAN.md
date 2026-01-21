@@ -42,7 +42,7 @@ Sub-tasks:
     - Use the noise value and defined thresholds to assign the `TerrainType` and its corresponding base color.
 4. Remove Random Terrain Assignment:
     - Remove the previous random selection logic for `TerrainType` from `World.init`.
-Done: false
+Done: true
 
 ---
 
