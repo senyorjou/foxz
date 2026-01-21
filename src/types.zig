@@ -14,6 +14,15 @@ pub const IntVector2 = struct {
     }
 };
 
+pub const Vector2 = struct {
+    x: f32,
+    y: f32,
+
+    pub fn init(x: f32, y: f32) Vector2 {
+        return .{ .x = x, .y = y };
+    }
+};
+
 pub const TerrainType = enum {
     Soil,
     Grass,
