@@ -21,9 +21,20 @@ pub const TerrainType = enum {
 };
 
 pub const TerrainColors = struct {
-    pub const brown = rl.Color.init(139, 69, 19, 255); // A standard brown
-    pub const green = rl.Color.init(34, 139, 34, 255); // A standard forest green
-    pub const blue = rl.Color.init(65, 105, 225, 255); // A standard royal blue
+    pub const brown_base = rl.Color.init(139, 69, 19, 255); // A standard brown
+    pub const brown_light = rl.Color.init(160, 82, 45, 255); // Lighter brown
+    pub const brown_dark = rl.Color.init(101, 67, 33, 255); // Darker brown
+    pub const brown_shades = [_]rl.Color{brown_dark, brown_base, brown_light};
+
+    pub const green_base = rl.Color.init(34, 139, 34, 255); // A standard forest green
+    pub const green_light = rl.Color.init(60, 179, 113, 255); // Lighter green
+    pub const green_dark = rl.Color.init(0, 100, 0, 255); // Darker green
+    pub const green_shades = [_]rl.Color{green_dark, green_base, green_light};
+
+    pub const blue_base = rl.Color.init(65, 105, 225, 255); // A standard royal blue
+    pub const blue_light = rl.Color.init(100, 149, 237, 255); // Lighter blue
+    pub const blue_dark = rl.Color.init(0, 0, 128, 255); // Darker blue
+    pub const blue_shades = [_]rl.Color{blue_dark, blue_base, blue_light};
 };
 
 test "expect both declarations of IntVector2 to be equal" {
