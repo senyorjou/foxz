@@ -30,19 +30,19 @@ Details:
 
 - Modify the terrain generator to ensure similar terrain types (soil, grass, water) appear in contiguous groups.
 - Avoid completely random distribution of tile types; instead, aim for a more organic, clustered appearance for different terrain features.
-  Sub-tasks:
-
+Sub-tasks:
 1. Implement Noise Generation Algorithm:
-   - Introduce a noise generation algorithm (e.g., Perlin noise, Simplex noise, or a basic cellular automaton) to create a more organic distribution pattern.
-   - Consider adding a new utility module for noise generation, or extending `tools.zig`.
+    - Introduce a noise generation algorithm (e.g., Perlin noise, Simplex noise, or a basic cellular automaton) to create a more organic distribution pattern.
+    - Consider adding a new utility module for noise generation, or extending `tools.zig`.
 2. Map Noise Values to Terrain Types:
-   - Divide the range of possible noise values into thresholds, each corresponding to a `TerrainType`.
-   - Example: noise < 0.3 = Water, 0.3 <= noise < 0.6 = Grass, noise >= 0.6 = Soil.
+    - Divide the range of possible noise values into thresholds, each corresponding to a `TerrainType`.
+    - Example: noise < 0.3 = Water, 0.3 <= noise < 0.6 = Grass, noise >= 0.6 = Soil.
 3. Integrate Noise into World.init:
-   - In the grid generation loop within `World.init`, calculate the noise value for each tile's (x, y) coordinates.
-   - Use the noise value and defined thresholds to assign the `TerrainType` and its corresponding base color.
-4. Remove Random Terrain Assignment: - Remove the previous random selection logic for `TerrainType` from `World.init`.
-   Done: true
+    - In the grid generation loop within `World.init`, calculate the noise value for each tile's (x, y) coordinates.
+    - Use the noise value and defined thresholds to assign the `TerrainType` and its corresponding base color.
+4. Remove Random Terrain Assignment:
+    - Remove the previous random selection logic for `TerrainType` from `World.init`.
+Done: true
 
 ---
 
@@ -51,16 +51,16 @@ Details:
 
 - Enhance each terrain type (brown, green, blue) by introducing multiple shades of its base color.
 - The goal is to make the terrain look less uniform and more visually diverse, reflecting natural variations within soil, grass, and water areas.
-  Sub-tasks:
-
+Sub-tasks:
 1. Define Shade Variations:
-   - For each `TerrainType` (Soil, Grass, Water), define an array or slice of `rl.Color` values representing different shades (e.g., 3-5 shades per type).
-   - These shade arrays should be placed in `src/types.zig` alongside `TerrainColors`.
+    - For each `TerrainType` (Soil, Grass, Water), define an array or slice of `rl.Color` values representing different shades (e.g., 3-5 shades per type).
+    - These shade arrays should be placed in `src/types.zig` alongside `TerrainColors`.
 2. Integrate Shade Selection into World.init:
-   - In the grid generation loop within `World.init`, after determining the `TerrainType` for a tile, select one of its defined shades.
-   - This selection could be a simple random choice from the shade array for that terrain type.
-3. Assign Selected Shade to Tile: - Assign the randomly selected shade to the tile's color.
-   Done: true
+    - In the grid generation loop within `World.init`, after determining the `TerrainType` for a tile, select one of its defined shades.
+    - This selection could be a simple random choice from the shade array for that terrain type.
+3. Assign Selected Shade to Tile:
+    - Assign the randomly selected shade to the tile's color.
+Done: true
 
 ---
 
@@ -70,21 +70,21 @@ Details:
 - Ensure the terrain generation produces a diverse distribution of `Water`, `Grass`, and `Soil` tiles.
 - The distribution should roughly match target percentages (e.g., 20% Water, 40% Grass, 40% Soil).
 - Tests will be used to validate the generated distribution.
-  Sub-tasks:
-
+Sub-tasks:
 1. Create a Test Function for `World.init`:
-   - Write a new test function in `src/world.zig` to test the terrain distribution.
-   - Initialize a `World` instance with a known `screen_size` and `tile_size`.
-   - Iterate through the `world.tiles` to count the occurrences of each `TerrainType`.
+    - Write a new test function in `src/world.zig` to test the terrain distribution.
+    - Initialize a `World` instance with a known `screen_size` and `tile_size`.
+    - Iterate through the `world.tiles` to count the occurrences of each `TerrainType`.
 2. Assert Distribution Percentages:
-   - Calculate the percentage of each `TerrainType` based on the counts.
-   - Use `std.testing.expectApproxEqAbs` or similar to assert that these percentages are close to the target distribution.
-3. Adjust Noise Thresholds: - Based on the test results, adjust the `noise_val` thresholds in `World.init` (0.3, 0.6) until the desired distribution is achieved.
-   Done: true
+    - Calculate the percentage of each `TerrainType` based on the counts.
+    - Use `std.testing.expectApproxEqAbs` or similar to assert that these percentages are close to the target distribution.
+3. Adjust Noise Thresholds:
+    - Based on the test results, adjust the `noise_val` thresholds in `World.init` (0.3, 0.6) until the desired distribution is achieved.
+Done: true
 
 ---
 
-Task: Dsitribute terrain using Perlin Noise dsitribution
+Task: Distribute terrain using Perlin Noise distribution
 Details:
 
 - Replace the current `simpleHash` based noise with a proper Perlin Noise algorithm.
@@ -118,4 +118,5 @@ Done: false
 6. Verify Terrain Distribution with Existing Tests:
     - Run the existing `world.test.terrain distribution` test.
     - Adjust `noise_scale` and terrain thresholds in `World.init` until the desired 20/40/40 distribution is achieved and the test passes.
-Done: false
+Done: Deferred
+Note: Implementation of Perlin Noise and related sub-tasks are deferred due to persistent compiler errors with float-to-int conversions in Zig 0.15.2 environment. Reverting to `simpleHash` for now.
