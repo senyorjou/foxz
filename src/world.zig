@@ -30,7 +30,7 @@ pub const World = struct {
                 const x_idx: i32 = @intCast(x_idx_usize);
                 
                 // Use Perlin Noise
-                const noise_scale: f32 = 0.2;
+                const noise_scale: f32 = 0.05; // Reduced scale for larger features
                 const x_f32: f32 = @floatFromInt(x_idx);
                 const y_f32: f32 = @floatFromInt(y_idx);
                 const raw_noise = tools.perlinNoise2d(
@@ -106,7 +106,7 @@ test "terrain distribution" {
         const x_idx = tile.index.x;
         const y_idx = tile.index.y;
 
-        const noise_scale: f32 = 0.2;
+        const noise_scale: f32 = 0.05;
         const x_f32: f32 = @floatFromInt(x_idx);
         const y_f32: f32 = @floatFromInt(y_idx);
         const raw_noise = tools.perlinNoise2d(
@@ -140,4 +140,45 @@ test "terrain distribution" {
     try std.testing.expect(water_pct > 5.0);
     try std.testing.expect(grass_pct > 20.0);
     try std.testing.expect(soil_pct > 20.0);
+}
+
+test "terrain spatial correlation" {
+    const test_screen_size = types.IntVector2.init(100, 100);
+    const test_tile_size = 5;
+
+    var world = try World.init(test_screen_size, test_tile_size);
+    defer world.deinit();
+
+    var total_diff: f32 = 0.0;
+    var count: usize = 0;
+    const noise_scale: f32 = 0.05; // Target scale for large features
+
+    // Check horizontal neighbors
+    for (0..@intCast(world.height)) |y| {
+        for (0..@intCast(world.width - 1)) |x| {
+            const x_f32_a: f32 = @floatFromInt(x);
+            const y_f32: f32 = @floatFromInt(y);
+            const raw_noise_a = tools.perlinNoise2d(
+                x_f32_a * noise_scale,
+                y_f32 * noise_scale,
+                world.noise_seed,
+            );
+            
+            const x_f32_b: f32 = @floatFromInt(x + 1);
+            const raw_noise_b = tools.perlinNoise2d(
+                x_f32_b * noise_scale,
+                y_f32 * noise_scale,
+                world.noise_seed,
+            );
+
+            total_diff += @abs(raw_noise_a - raw_noise_b);
+            count += 1;
+        }
+    }
+
+    const avg_diff = total_diff / @as(f32, @floatFromInt(count));
+    std.debug.print("Average neighbor noise difference (scale {d:.2}): {d:.4}\n", .{noise_scale, avg_diff});
+
+    // Check smoothness. Random noise is ~0.66. Perlin with small scale should be very small.
+    try std.testing.expect(avg_diff < 0.1); 
 }
