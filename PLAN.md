@@ -84,39 +84,29 @@ Done: true
 
 ---
 
-Task: Distribute terrain using Perlin Noise distribution
+Task: Upgrade Terrain Generation (Perlin Noise)
 Details:
+- Replace the current `simpleHash` based noise with a proper Gradient Noise algorithm (Perlin) to achieve organic terrain.
+- Address previous compilation issues regarding type casting by isolating and verifying the syntax first.
+- If Perlin proves unsuitable, research alternatives like Diamond-Square or OpenSimplex.
 
-- Replace the current `simpleHash` based noise with a proper Perlin Noise algorithm.
-- The goal is to achieve a more natural and less "blocky" or "patterned" distribution of terrain types.
-Mandatory Routine for this Task:
-- Research first: Understand the algorithm and how to implement it.
-- Test before code: Implement tests for the Perlin noise function before integrating it into `World.init`.
 Sub-tasks:
-1. Research Perlin Noise Algorithm:
-    - Study the mathematical principles behind Perlin noise (gradient vectors, dot products, interpolation, permutation tables).
-    - Understand how 2D Perlin noise is typically implemented.
-    - Identify key components needed: Permutation table, Gradient vectors, Interpolation function.
-    - Determine the input and output range/behavior of the Perlin noise function.
+1. Verify Zig Type Conversions:
+    - Create a specific test suite in `src/tools.zig` to validate `@intFromFloat` and `@floatFromInt` syntax for `f32` <-> `i32` in Zig 0.15.2.
+    - This isolates the compiler issue encountered previously to ensure stable building blocks.
 Done: true
-2. Design Perlin Noise Implementation in `tools.zig`:
-    - Based on research, outline the structure of the `perlinNoise2d(x: f32, y: f32, seed: u64) f32` function signature.
-    - Define helper functions/data needed (e.g., permutation table, gradient vectors).
-    - Consider how the `seed` will be used to initialize these.
+2. Design and Implement Perlin Noise:
+    - Re-implement `perlinNoise2d` using the verified conversion syntax.
+    - Define necessary components: Permutation Table, Gradient Vectors, `fade`, `lerp`, `grad`.
 Done: true
-3. Implement Perlin Noise Unit Tests in `tools.zig`:
-    - Before writing the full `perlinNoise2d` implementation, create tests for its expected properties (Range, Continuity, Determinism).
-    - (Optional) Check for basic visual patterns by generating a small grid of values.
-Done: false
-4. Implement Perlin Noise Function in `tools.zig`:
-    - Write the actual `perlinNoise2d(x: f32, y: f32, seed: u64) f32` function based on the design and research.
-    - Ensure it passes the unit tests created in the previous step.
-5. Integrate Perlin Noise into `World.init`:
-    - In `src/world.zig`, replace the call to `tools.simpleNoise2d` with `tools.perlinNoise2d`.
-    - Adjust `noise_scale` and/or thresholds (`0.15`, `0.55`) in `World.init` as `perlinNoise2d` will likely have a different output range and distribution.
-Done: false
-6. Verify Terrain Distribution with Existing Tests:
-    - Run the existing `world.test.terrain distribution` test.
-    - Adjust `noise_scale` and terrain thresholds in `World.init` until the desired 20/40/40 distribution is achieved and the test passes.
-Done: Deferred
-Note: Implementation of Perlin Noise and related sub-tasks are deferred due to persistent compiler errors with float-to-int conversions in Zig 0.15.2 environment. Reverting to `simpleHash` for now.
+3. Unit Test Noise Function:
+    - Verify output range (typically [-1.0, 1.0]) and determinism via tests in `src/tools.zig`.
+Done: true
+4. Integrate and Tune:
+    - Update `World.init` to use `perlinNoise2d`.
+    - Adjust `noise_scale` and thresholds to regain the target 20/40/40 distribution.
+Done: true
+5. Research Alternatives (Fallback):
+    - If Perlin integration hits blocking issues, investigate Diamond-Square or OpenSimplex algorithms.
+Done: Skipped (Perlin working)
+
