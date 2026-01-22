@@ -103,7 +103,7 @@ Done: true
     - Based on research, outline the structure of the `perlinNoise2d(x: f32, y: f32, seed: u64) f32` function signature.
     - Define helper functions/data needed (e.g., permutation table, gradient vectors).
     - Consider how the `seed` will be used to initialize these.
-Done: false
+Done: true
 3. Implement Perlin Noise Unit Tests in `tools.zig`:
     - Before writing the full `perlinNoise2d` implementation, create tests for its expected properties (Range, Continuity, Determinism).
     - (Optional) Check for basic visual patterns by generating a small grid of values.
