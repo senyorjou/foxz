@@ -92,7 +92,7 @@ pub const World = struct {
 
 test "terrain distribution" {
     const test_screen_size = types.IntVector2.init(800, 600);
-    const test_tile_size = 20;
+    const test_tile_size = 5;
 
     var world = try World.init(test_screen_size, test_tile_size);
     defer world.deinit();
