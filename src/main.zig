@@ -10,9 +10,12 @@ pub fn main() anyerror!void {
     // Initialization
     //--------------------------------------------------------------------------------------
 
-    const screen_size = types.IntVector2.init(800, 600);
+    const screen_size = types.IntVector2.init(800, 650);
 
-    var world = try World.init(screen_size, 5);
+    var world = try World.init(.{
+        .screen_size = screen_size,
+        .tile_size = 5,
+    });
     defer world.deinit(); // Deinitialize world
     var game = try Game.init(world);
 
@@ -36,7 +39,14 @@ pub fn main() anyerror!void {
 
         rl.clearBackground(.dark_brown);
 
-        rl.drawText("Some views", 10, 20, 20, .pink);
+        var buffer: [256]u8 = undefined;
+        const stats_text = try std.fmt.bufPrintZ(&buffer, "Map: {} Water: {} Grass: {} Soil: {}", .{
+            game.world.noise_seed,
+            game.world.water_count,
+            game.world.grass_count,
+            game.world.soil_count,
+        });
+        rl.drawText(stats_text, 10, 20, 20, .pink);
         //----------------------------------------------------------------------------------
 
         game.draw(); // Draw the world

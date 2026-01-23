@@ -11,18 +11,31 @@ pub const World = struct {
     tile_size: i32,
     tiles: std.array_list.Managed(Tile),
     noise_seed: u64,
+    water_count: usize,
+    grass_count: usize,
+    soil_count: usize,
 
-    pub fn init(screen_size: types.IntVector2, tile_size: i32) !World {
+    pub const WorldConfig = struct {
+        screen_size: types.IntVector2 = types.IntVector2.init(800, 600),
+        tile_size: i32 = 5,
+        seed: u64 = 12345,
+    };
+
+    pub fn init(config: WorldConfig) !World {
         const allocator = std.heap.page_allocator;
-        const current_noise_seed: u64 = 12345; // Local variable for noise seed
+        const current_noise_seed: u64 = config.seed;
         const origin = types.IntVector2.init(20, 60); // Reverted to previous origin
-        const map_area_width = screen_size.x - (origin.x * 2);
-        const map_area_height = screen_size.y - origin.y - 20;
+        const map_area_width = config.screen_size.x - (origin.x * 2);
+        const map_area_height = config.screen_size.y - origin.y - 20;
 
-        const map_width: usize = @intCast(@divFloor(map_area_width, tile_size));
-        const map_height: usize = @intCast(@divFloor(map_area_height, tile_size));
+        const map_width: usize = @intCast(@divFloor(map_area_width, config.tile_size));
+        const map_height: usize = @intCast(@divFloor(map_area_height, config.tile_size));
 
         var tiles = std.array_list.Managed(Tile).init(allocator);
+
+        var water_count: usize = 0;
+        var grass_count: usize = 0;
+        var soil_count: usize = 0;
 
         for (0..map_height) |y_idx_usize| {
             const y_idx: i32 = @intCast(y_idx_usize);
@@ -46,24 +59,27 @@ pub const World = struct {
 
                 if (noise_val < 0.3) { // Target 30% water
                     terrain_type = types.TerrainType.Water;
+                    water_count += 1;
                     const shade_idx = tools.getRandomMaxT(usize, types.TerrainColors.blue_shades.len - 1);
                     selected_color = types.TerrainColors.blue_shades[shade_idx];
                 } else if (noise_val < 0.6) { // Target 30% grass
                     terrain_type = types.TerrainType.Grass;
+                    grass_count += 1;
                     const shade_idx = tools.getRandomMaxT(usize, types.TerrainColors.green_shades.len - 1);
                     selected_color = types.TerrainColors.green_shades[shade_idx];
                 } else { // Target 40% soil
                     terrain_type = types.TerrainType.Soil;
+                    soil_count += 1;
                     const shade_idx = tools.getRandomMaxT(usize, types.TerrainColors.brown_shades.len - 1);
                     selected_color = types.TerrainColors.brown_shades[shade_idx];
                 }
 
                 try tiles.append(Tile.init(
                     types.IntVector2.init(x_idx, y_idx), // Index in grid
-                    origin.x + (x_idx * tile_size), // Screen x
-                    origin.y + (y_idx * tile_size), // Screen y
-                    tile_size - 1, // width (side)
-                    tile_size - 1, // height (side)
+                    origin.x + (x_idx * config.tile_size), // Screen x
+                    origin.y + (y_idx * config.tile_size), // Screen y
+                    config.tile_size - 1, // width (side)
+                    config.tile_size - 1, // height (side)
                     selected_color, // Use the selected shade
                 ));
             }
@@ -73,9 +89,12 @@ pub const World = struct {
             .origin = origin,
             .width = @intCast(map_width),
             .height = @intCast(map_height),
-            .tile_size = tile_size,
+            .tile_size = config.tile_size,
             .tiles = tiles,
             .noise_seed = current_noise_seed, // Assign local variable to struct field
+            .water_count = water_count,
+            .grass_count = grass_count,
+            .soil_count = soil_count,
         };
     }
 
@@ -94,7 +113,10 @@ test "terrain distribution" {
     const test_screen_size = types.IntVector2.init(800, 600);
     const test_tile_size = 5;
 
-    var world = try World.init(test_screen_size, test_tile_size);
+    var world = try World.init(.{
+        .screen_size = test_screen_size,
+        .tile_size = test_tile_size,
+    });
     defer world.deinit();
 
     var water_count: usize = 0;
@@ -146,7 +168,10 @@ test "terrain spatial correlation" {
     const test_screen_size = types.IntVector2.init(100, 100);
     const test_tile_size = 5;
 
-    var world = try World.init(test_screen_size, test_tile_size);
+    var world = try World.init(.{
+        .screen_size = test_screen_size,
+        .tile_size = test_tile_size,
+    });
     defer world.deinit();
 
     var total_diff: f32 = 0.0;

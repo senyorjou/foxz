@@ -150,3 +150,43 @@ tasks:
           - We might need to either accept high variance in small maps or test on a much larger virtual map to verify the global distribution.
         done: true
     done: true
+
+  - name: Refactor World Initialization
+    details:
+      - Improve parameter handling in `World.init` by using a configuration struct with default values.
+      - Replace positional arguments `(screen_size, tile_size)` with `WorldConfig` struct.
+    subtasks:
+      - name: Define WorldConfig Struct
+        details:
+          - Create a `WorldConfig` struct in `src/world.zig` (or `src/types.zig` if appropriate, but `world.zig` seems better for specificity) containing `screen_size`, `tile_size`, `seed`, etc.
+          - Add default values where applicable.
+        done: true
+      - name: Update World.init Signature
+        details:
+          - Change `World.init` to accept `config: WorldConfig`.
+          - Update internal logic to use values from `config`.
+        done: true
+      - name: Update Call Sites
+        details:
+          - Modify `main.zig` (and `game.zig` if used there) to pass the new configuration struct.
+        done: true
+    done: true
+
+  - name: Implement HUD / Stats Panel
+    details:
+      - Replace the static "Some views" text with a dynamic stats panel at the top or bottom of the screen.
+      - Display Map Seed and Tile Counts (Water, Grass, Soil).
+    subtasks:
+      - name: Calculate Tile Statistics
+        details:
+          - Add a method or logic in `World` or `Game` to count tiles by type (Water, Grass, Soil) and expose the map seed.
+        done: true
+      - name: Resize/Adjust Layout
+        details:
+          - Reserve space for the panel (e.g., increase window height or reduce map rendering area).
+        done: true
+      - name: Render Stats Panel
+        details:
+          - In `Game.draw` (or equivalent), render the background for the panel and the text: "Map: [seed] Water: [count] Grass: [count] Soil: [count]".
+        done: true
+    done: true
