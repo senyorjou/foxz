@@ -187,6 +187,53 @@ tasks:
         done: true
       - name: Render Stats Panel
         details:
-          - In `Game.draw` (or equivalent), render the background for the panel and the text: "Map: [seed] Water: [count] Grass: [count] Soil: [count]".
+          - In `Game.draw` (or equivalent), render the background for the panel and the text: "Map: [seed] Water: [count] Grass: [count] Soil: [count]"
         done: true
     done: true
+
+  - name: Make seed random
+    details:
+      - Replace the hardcoded seed value (12345) in `WorldConfig` (or its usage) with a random value generated at runtime.
+      - Ensure the random seed is suitable for the Perlin noise algorithm.
+    subtasks:
+      - name: Generate Random Seed
+        details:
+          - In `main.zig`, generate a random `u64` seed using `std.crypto.random.int(u64)` or similar.
+        done: true
+      - name: Pass Random Seed to World Config
+        details:
+          - Pass the generated random seed to `World.init` via the `WorldConfig` struct.
+        done: true
+      - name: Verify Seed Usage
+        details:
+          - Double-check that `World.init` correctly uses the passed seed for `perlinNoise2d`.
+        done: true
+    done: true
+
+  - name: Support Command Line Seed Argument
+    details:
+      - Allow passing a specific map seed via command line arguments using the flag `--map`.
+      - The seed will be provided in hexadecimal format (e.g., `foxsz --map A1B2`).
+      - If the flag is provided, use that seed.
+      - If not provided, generate a random seed as before.
+    subtasks:
+      - name: Parse Command Line Arguments
+        details:
+          - In `main.zig`, use `std.process.args()` (or `argsWithAllocator`) to retrieve command line arguments.
+        done: true
+      - name: Implement Argument Parsing Logic
+        details:
+          - Iterate through the arguments to find the `--map` flag.
+          - Retrieve the next argument as the seed string.
+        done: true
+      - name: Parse Hex String to u64
+        details:
+          - Use `std.fmt.parseInt(u64, seed_str, 16)` to convert the hexadecimal string into a `u64` seed.
+          - Handle potential parsing errors gracefully (e.g., fallback to random or print error).
+        done: true
+      - name: Integrate with Main Initialization
+        details:
+          - Use the parsed seed (or the fallback random seed) when initializing `World`.
+        done: true
+    done: true
+

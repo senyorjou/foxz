@@ -3,6 +3,66 @@ const types = @import("types.zig");
 
 // --- Perlin Noise Components ---
 
+pub const Perlin = struct {
+    perm: [512]u8,
+
+    pub fn init(seed: u64) Perlin {
+        var p: [256]u8 = undefined;
+        for (0..256) |i| {
+            p[i] = @intCast(i);
+        }
+
+        var prng = std.Random.DefaultPrng.init(seed);
+        const random = prng.random();
+
+        // Fisher-Yates shuffle
+        var i: usize = 255;
+        while (i > 0) : (i -= 1) {
+            const j = random.intRangeAtMost(usize, 0, i);
+            const temp = p[i];
+            p[i] = p[j];
+            p[j] = temp;
+        }
+
+        var perm: [512]u8 = undefined;
+        for (0..256) |k| {
+            perm[k] = p[k];
+            perm[k + 256] = p[k];
+        }
+
+        return Perlin{ .perm = perm };
+    }
+
+    pub fn noise(self: Perlin, x: f32, y: f32) f32 {
+        const X: i32 = @intFromFloat(@floor(x));
+        const Y: i32 = @intFromFloat(@floor(y));
+
+        const ix = @as(usize, @intCast(X & 255));
+        const iy = @as(usize, @intCast(Y & 255));
+
+        const fx = x - @floor(x);
+        const fy = y - @floor(y);
+
+        const u = fade(fx);
+        const v = fade(fy);
+
+        const a  = self.perm[ix];
+        const aa = self.perm[a + iy];
+        const ab = self.perm[a + iy + 1];
+        const b  = self.perm[ix + 1];
+        const ba = self.perm[b + iy];
+        const bb = self.perm[b + iy + 1];
+
+        const res = lerp(
+            lerp(grad(aa, fx, fy), grad(ba, fx - 1.0, fy), u),
+            lerp(grad(ab, fx, fy - 1.0), grad(bb, fx - 1.0, fy - 1.0), u),
+            v
+        );
+
+        return res;
+    }
+};
+
 const PERM_TABLE_SIZE = 256;
 // Hardcoded permutation table (doubled) for performance
 const PERMUTATION_TABLE: [512]u8 = blk: {
