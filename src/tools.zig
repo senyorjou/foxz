@@ -84,6 +84,19 @@ fn grad(hash: u8, x: f32, y: f32) f32 {
     return x * v.x + y * v.y;
 }
 
+pub fn hash2d(x: i32, y: i32, seed: u64) u64 {
+    var h = seed;
+    // Simple mixing
+    h = h *% 6364136223846793005 +% @as(u64, @bitCast(@as(i64, x)));
+    h = h *% 6364136223846793005 +% @as(u64, @bitCast(@as(i64, y)));
+    h = h ^ (h >> 33);
+    h = h *% 0xff51afd7ed558ccd;
+    h = h ^ (h >> 33);
+    h = h *% 0xc4ceb9fe1a85ec53;
+    h = h ^ (h >> 33);
+    return h;
+}
+
 // --- Utils ---
 
 pub fn getRandomMax(max: u8) u8 {

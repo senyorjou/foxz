@@ -31,6 +31,8 @@ pub fn main() anyerror!void {
         }
     }
 
+    std.debug.print("Initializing map with seed: {x}\n", .{seed});
+
     const screen_size = types.IntVector2.init(800, 650);
 
     var world = try World.init(.{
@@ -38,6 +40,13 @@ pub fn main() anyerror!void {
         .tile_size = 5,
         .seed = seed,
     });
+    
+    std.debug.print("Map stats - Water: {} Grass: {} Soil: {}\n", .{
+        world.water_count,
+        world.grass_count,
+        world.soil_count,
+    });
+
     defer world.deinit(); // Deinitialize world
     var game = try Game.init(world);
 

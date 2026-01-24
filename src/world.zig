@@ -60,17 +60,20 @@ pub const World = struct {
                 if (noise_val < 0.3) { // Target 30% water
                     terrain_type = types.TerrainType.Water;
                     water_count += 1;
-                    const shade_idx = tools.getRandomMaxT(usize, types.TerrainColors.blue_shades.len - 1);
+                    const h = tools.hash2d(x_idx, y_idx, current_noise_seed);
+                    const shade_idx = h % types.TerrainColors.blue_shades.len;
                     selected_color = types.TerrainColors.blue_shades[shade_idx];
                 } else if (noise_val < 0.6) { // Target 30% grass
                     terrain_type = types.TerrainType.Grass;
                     grass_count += 1;
-                    const shade_idx = tools.getRandomMaxT(usize, types.TerrainColors.green_shades.len - 1);
+                    const h = tools.hash2d(x_idx, y_idx, current_noise_seed);
+                    const shade_idx = h % types.TerrainColors.green_shades.len;
                     selected_color = types.TerrainColors.green_shades[shade_idx];
                 } else { // Target 40% soil
                     terrain_type = types.TerrainType.Soil;
                     soil_count += 1;
-                    const shade_idx = tools.getRandomMaxT(usize, types.TerrainColors.brown_shades.len - 1);
+                    const h = tools.hash2d(x_idx, y_idx, current_noise_seed);
+                    const shade_idx = h % types.TerrainColors.brown_shades.len;
                     selected_color = types.TerrainColors.brown_shades[shade_idx];
                 }
 
@@ -207,4 +210,37 @@ test "terrain spatial correlation" {
 
     // Check smoothness. Random noise is ~0.66. Perlin with small scale should be very small.
     try std.testing.expect(avg_diff < 0.1); 
+}
+
+test "world reproducibility" {
+    const test_screen_size = types.IntVector2.init(100, 100);
+    const test_tile_size = 5;
+    const seed: u64 = 9999;
+
+    var world1 = try World.init(.{
+        .screen_size = test_screen_size,
+        .tile_size = test_tile_size,
+        .seed = seed,
+    });
+    defer world1.deinit();
+
+    var world2 = try World.init(.{
+        .screen_size = test_screen_size,
+        .tile_size = test_tile_size,
+        .seed = seed,
+    });
+    defer world2.deinit();
+
+    try std.testing.expectEqual(world1.tiles.items.len, world2.tiles.items.len);
+
+    for (world1.tiles.items, 0..) |tile1, i| {
+        const tile2 = world2.tiles.items[i];
+        
+        try std.testing.expectEqual(tile1.index.x, tile2.index.x);
+        try std.testing.expectEqual(tile1.index.y, tile2.index.y);
+        try std.testing.expectEqual(tile1.color.r, tile2.color.r);
+        try std.testing.expectEqual(tile1.color.g, tile2.color.g);
+        try std.testing.expectEqual(tile1.color.b, tile2.color.b);
+        try std.testing.expectEqual(tile1.color.a, tile2.color.a);
+    }
 }

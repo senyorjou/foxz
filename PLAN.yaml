@@ -237,3 +237,43 @@ tasks:
         done: true
     done: true
 
+  - name: Ensure Map Reproducibility
+    details:
+      - Investigate why maps are not reproducible despite using a seeded RNG.
+      - Create a test case to prove/disprove reproducibility by generating two maps with the same seed and comparing them.
+    subtasks:
+      - name: Create Reproducibility Test
+        details:
+          - In `src/world.zig`, add a test case "world reproducibility".
+          - Initialize two `World` instances with the same seed and small dimensions.
+          - Compare `tiles.items` of both worlds. They must be identical in count, position, and color.
+        done: true
+      - name: Run and Debug
+        details:
+          - Run `zig build test`.
+          - If the test fails, identify the source of non-determinism (e.g., RNG state reuse, unseeded calls).
+        done: true
+      - name: Fix Non-Determinism
+        details:
+          - Apply fixes if any non-deterministic behavior is found.
+        done: true
+    done: true
+
+  - name: Fix Command Line Argument Parsing
+    details:
+      - Debug and fix the issue where passing `--map` does not incorrectly update the seed.
+      - Verify that arguments are actually reaching the application.
+    subtasks:
+      - name: Add Debug Logging
+        details:
+          - Add prints in `main.zig` to list all arguments received.
+        done: true
+      - name: Verify and Fix
+        details:
+          - Check if arguments are received and if logic matches `--map`.
+          - Fix `build.zig` to ensure arguments are forwarded to the run command.
+        done: true
+    done: true
+
+
+
