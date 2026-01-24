@@ -54,26 +54,59 @@ pub const World = struct {
                 // Map [-1, 1] to [0, 1]
                 const noise_val = (raw_noise + 1.0) / 2.0;
 
+                // Detail noise for texture
+                const detail_scale: f32 = 0.2;
+                const raw_detail = perlin.noise(
+                    x_f32 * detail_scale,
+                    y_f32 * detail_scale,
+                );
+                const detail_val = raw_detail * 0.2; // Strength of 0.2
+
                 var terrain_type: types.TerrainType = undefined;
                 var selected_color: rl.Color = undefined; // Use a new variable for the final color
 
-                if (noise_val < 0.3) { // Target 30% water
+                // Clamp noise_val to [0, 1] for safety in mapping
+                const safe_noise = std.math.clamp(noise_val, 0.0, 1.0);
+
+                if (safe_noise < 0.3) { // Target 30% water
                     terrain_type = types.TerrainType.Water;
                     water_count += 1;
-                    const h = tools.hash2d(x_idx, y_idx, current_noise_seed);
-                    const shade_idx = h % types.TerrainColors.blue_shades.len;
+                    // Map [0.0, 0.3) to shades
+                    // Water values are biased towards 0.3 (upper end of range).
+                    // We want to pull them down to use lower indices more often.
+                    const range_min: f32 = 0.0;
+                    const range_max: f32 = 0.3;
+                    const ratio = (safe_noise - range_min) / (range_max - range_min);
+                    // Square the ratio to pull distribution towards 0
+                    const adjusted_ratio = ratio * ratio; 
+                    const textured_ratio = std.math.clamp(adjusted_ratio + detail_val, 0.0, 1.0);
+                    const shade_idx = @min(@as(usize, @intFromFloat(textured_ratio * @as(f32, @floatFromInt(types.TerrainColors.blue_shades.len)))), types.TerrainColors.blue_shades.len - 1);
                     selected_color = types.TerrainColors.blue_shades[shade_idx];
-                } else if (noise_val < 0.6) { // Target 30% grass
+                } else if (safe_noise < 0.6) { // Target 30% grass
                     terrain_type = types.TerrainType.Grass;
                     grass_count += 1;
-                    const h = tools.hash2d(x_idx, y_idx, current_noise_seed);
-                    const shade_idx = h % types.TerrainColors.green_shades.len;
+                    // Map [0.3, 0.6) to shades
+                    // Grass is in the middle, distribution is roughly symmetric but centered.
+                    // We can keep it linear or apply slight S-curve if needed. Linear is okay for now.
+                    const range_min: f32 = 0.3;
+                    const range_max: f32 = 0.6;
+                    const ratio = (safe_noise - range_min) / (range_max - range_min);
+                    const textured_ratio = std.math.clamp(ratio + detail_val, 0.0, 1.0);
+                    const shade_idx = @min(@as(usize, @intFromFloat(textured_ratio * @as(f32, @floatFromInt(types.TerrainColors.green_shades.len)))), types.TerrainColors.green_shades.len - 1);
                     selected_color = types.TerrainColors.green_shades[shade_idx];
                 } else { // Target 40% soil
                     terrain_type = types.TerrainType.Soil;
                     soil_count += 1;
-                    const h = tools.hash2d(x_idx, y_idx, current_noise_seed);
-                    const shade_idx = h % types.TerrainColors.brown_shades.len;
+                    // Map [0.6, 1.0] to shades
+                    // Soil values are biased towards 0.6 (lower end of range).
+                    // We want to push them up to use higher indices more often.
+                    const range_min: f32 = 0.6;
+                    const range_max: f32 = 1.0;
+                    const ratio = (safe_noise - range_min) / (range_max - range_min);
+                    // Sqrt the ratio to push distribution towards 1
+                    const adjusted_ratio = std.math.sqrt(ratio);
+                    const textured_ratio = std.math.clamp(adjusted_ratio + detail_val, 0.0, 1.0);
+                    const shade_idx = @min(@as(usize, @intFromFloat(textured_ratio * @as(f32, @floatFromInt(types.TerrainColors.brown_shades.len)))), types.TerrainColors.brown_shades.len - 1);
                     selected_color = types.TerrainColors.brown_shades[shade_idx];
                 }
 
@@ -242,5 +275,68 @@ test "world reproducibility" {
         try std.testing.expectEqual(tile1.color.g, tile2.color.g);
         try std.testing.expectEqual(tile1.color.b, tile2.color.b);
         try std.testing.expectEqual(tile1.color.a, tile2.color.a);
+    }
+}
+
+test "shade distribution" {
+    const test_screen_size = types.IntVector2.init(800, 600); // Match real map size
+    const test_tile_size = 5;
+    const seed: u64 = 12345;
+
+    var world = try World.init(.{
+        .screen_size = test_screen_size,
+        .tile_size = test_tile_size,
+        .seed = seed,
+    });
+    defer world.deinit();
+
+    // Comparison function for colors since rl.Color is a struct
+    const ColorEql = struct {
+        fn eql(a: rl.Color, b: rl.Color) bool {
+            return a.r == b.r and a.g == b.g and a.b == b.b and a.a == b.a;
+        }
+    };
+
+    var blue_counts = [_]usize{ 0, 0, 0 };
+    var green_counts = [_]usize{ 0, 0, 0 };
+    var brown_counts = [_]usize{ 0, 0, 0 };
+
+    for (world.tiles.items) |tile| {
+        // Check Blue shades
+        for (types.TerrainColors.blue_shades, 0..) |shade, i| {
+            if (ColorEql.eql(tile.color, shade)) blue_counts[i] += 1;
+        }
+        // Check Green shades
+        for (types.TerrainColors.green_shades, 0..) |shade, i| {
+            if (ColorEql.eql(tile.color, shade)) green_counts[i] += 1;
+        }
+        // Check Brown shades
+        for (types.TerrainColors.brown_shades, 0..) |shade, i| {
+            if (ColorEql.eql(tile.color, shade)) brown_counts[i] += 1;
+        }
+    }
+
+    const total_blue = blue_counts[0] + blue_counts[1] + blue_counts[2];
+    const total_green = green_counts[0] + green_counts[1] + green_counts[2];
+    const total_brown = brown_counts[0] + brown_counts[1] + brown_counts[2];
+
+    std.debug.print("\nShade Distribution:\n", .{});
+    std.debug.print("Blue: {} {} {} (Total: {})\n", .{ blue_counts[0], blue_counts[1], blue_counts[2], total_blue });
+    std.debug.print("Green: {} {} {} (Total: {})\n", .{ green_counts[0], green_counts[1], green_counts[2], total_green });
+    std.debug.print("Brown: {} {} {} (Total: {})\n", .{ brown_counts[0], brown_counts[1], brown_counts[2], total_brown });
+
+    // Expect at least 1% of the extreme tail shades (Blue[0], Brown[2]) due to Perlin distribution
+    // and > 5% for the others.
+    if (total_blue > 100) {
+        try std.testing.expect(blue_counts[0] > total_blue / 100);
+        try std.testing.expect(blue_counts[2] > total_blue / 20);
+    }
+    if (total_green > 100) {
+        try std.testing.expect(green_counts[0] > total_green / 20);
+        try std.testing.expect(green_counts[2] > total_green / 20);
+    }
+    if (total_brown > 100) {
+        try std.testing.expect(brown_counts[0] > total_brown / 20);
+        try std.testing.expect(brown_counts[2] > total_brown / 100);
     }
 }

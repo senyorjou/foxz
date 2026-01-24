@@ -275,5 +275,67 @@ tasks:
         done: true
     done: true
 
+  - name: Smooth Tile Shading
+    details:
+      - Remove the speckled "white noise" look of tile shades by correlating shade selection with the terrain elevation (noise value).
+      - This creates coherent bands or gradients of shades instead of random pixels, making the map look more uniform and natural.
+    subtasks:
+      - name: Map Water Shades
+        details:
+          - Map the `noise_val` range [0.0, 0.3) to the water shade indices.
+          - Lower values -> Darker shades (Deep water), Higher values -> Lighter shades (Shallow water).
+        done: true
+      - name: Map Grass Shades
+        details:
+          - Map the `noise_val` range [0.3, 0.6) to the grass shade indices.
+        done: true
+      - name: Map Soil Shades
+        details:
+          - Map the `noise_val` range [0.6, 1.0] to the soil shade indices.
+        done: true
+    done: true
 
+  - name: Add Texture to Shading
+    details:
+      - The smooth shading created "too uniform" bands. Introduce a secondary "detail" noise layer to break up the perfect gradients while keeping the look organic.
+      - This adds a "texture" that follows the terrain but adds local variation.
+    subtasks:
+      - name: Sample Detail Noise
+        details:
+          - In `World.init`, sample the Perlin noise generator a second time with a higher frequency (e.g., scale 0.2) to get a `detail_noise` value.
+          - Alternatively, use a simple hash-based perturbation if strictly high-frequency "grit" is desired, but Perlin is safer for "organic" look. Let's use Perlin.
+        done: true
+      - name: Perturb Shade Selection
+        details:
+          - Modify the shade selection logic. Instead of using `ratio` directly, calculate `textured_ratio = ratio + (detail_noise * strength)`.
+          - Clamp the result to [0, 1] and use it to pick the shade index.
+        done: true
+      - name: Tuning
+        details:
+          - Adjust the detail scale and perturbation strength to find a balance between "uniform bands" and "random noise".
+        done: true
+    done: true
+
+  - name: Improve Shade Distribution
+    details:
+      - Address the issue where small terrain areas (especially water and soil) show limited shade variation due to high linearity or narrow noise ranges.
+      - Ensure all defined shades are utilized more evenly.
+    subtasks:
+      - name: Create Shade Distribution Test
+        details:
+          - Create a test in `src/world.zig` that counts the occurrences of each specific shade color (Light, Base, Dark) for each terrain type.
+          - Assert that all shades are represented with at least a minimum percentage.
+        done: true
+      - name: Adjust Mapping Logic
+        details:
+          - Modify the noise-to-shade mapping in `World.init`.
+          - Apply non-linear mapping (easing) to counteract the bell-curve distribution of Perlin noise.
+          - For Soil (biased low): Use `sqrt` or similar to boost lower values.
+          - For Water (biased high): Use `sqr` or similar to suppress high values.
+        done: false
+      - name: Verify Improvement
+        details:
+          - Run the test and verify visually that small patches show more than 2 colors.
+        done: false
+    done: false
 
