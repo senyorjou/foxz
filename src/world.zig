@@ -11,6 +11,9 @@ pub const World = struct {
     tile_size: i32,
     tiles: std.array_list.Managed(Tile),
     noise_seed: u64,
+    noise_scale: f32,
+    detail_scale: f32,
+    detail_strength: f32,
     water_count: usize,
     grass_count: usize,
     soil_count: usize,
@@ -19,6 +22,9 @@ pub const World = struct {
         screen_size: types.IntVector2 = types.IntVector2.init(800, 600),
         tile_size: i32 = 5,
         seed: u64 = 12345,
+        noise_scale: f32 = 0.05,
+        detail_scale: f32 = 0.2,
+        detail_strength: f32 = 0.2,
     };
 
     pub fn init(config: WorldConfig) !World {
@@ -44,7 +50,7 @@ pub const World = struct {
                 const x_idx: i32 = @intCast(x_idx_usize);
                 
                 // Use Perlin Noise
-                const noise_scale: f32 = 0.05; // Reduced scale for larger features
+                const noise_scale: f32 = config.noise_scale; // Reduced scale for larger features
                 const x_f32: f32 = @floatFromInt(x_idx);
                 const y_f32: f32 = @floatFromInt(y_idx);
                 const raw_noise = perlin.noise(
@@ -55,12 +61,12 @@ pub const World = struct {
                 const noise_val = (raw_noise + 1.0) / 2.0;
 
                 // Detail noise for texture
-                const detail_scale: f32 = 0.2;
+                const detail_scale: f32 = config.detail_scale;
                 const raw_detail = perlin.noise(
                     x_f32 * detail_scale,
                     y_f32 * detail_scale,
                 );
-                const detail_val = raw_detail * 0.2; // Strength of 0.2
+                const detail_val = raw_detail * config.detail_strength; // Strength of 0.2
 
                 var terrain_type: types.TerrainType = undefined;
                 var selected_color: rl.Color = undefined; // Use a new variable for the final color
@@ -128,6 +134,9 @@ pub const World = struct {
             .tile_size = config.tile_size,
             .tiles = tiles,
             .noise_seed = current_noise_seed, // Assign local variable to struct field
+            .noise_scale = config.noise_scale,
+            .detail_scale = config.detail_scale,
+            .detail_strength = config.detail_strength,
             .water_count = water_count,
             .grass_count = grass_count,
             .soil_count = soil_count,

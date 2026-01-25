@@ -70,17 +70,7 @@ pub fn main() anyerror!void {
 
         rl.clearBackground(.dark_brown);
 
-        var buffer: [256]u8 = undefined;
-        const stats_text = try std.fmt.bufPrintZ(&buffer, "Map: {x} Water: {} Grass: {} Soil: {}", .{
-            game.world.noise_seed,
-            game.world.water_count,
-            game.world.grass_count,
-            game.world.soil_count,
-        });
-        rl.drawText(stats_text, 10, 20, 20, .pink);
+        try game.draw();
         //----------------------------------------------------------------------------------
-
-        game.draw(); // Draw the world
-
     }
 }

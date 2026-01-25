@@ -332,10 +332,69 @@ tasks:
           - Apply non-linear mapping (easing) to counteract the bell-curve distribution of Perlin noise.
           - For Soil (biased low): Use `sqrt` or similar to boost lower values.
           - For Water (biased high): Use `sqr` or similar to suppress high values.
-        done: false
+        done: true
       - name: Verify Improvement
         details:
           - Run the test and verify visually that small patches show more than 2 colors.
-        done: false
-    done: false
+        done: true
+    done: true
+
+  - name: Expose and Display Terrain Parameters
+    details:
+      - Promote hardcoded terrain generation parameters (noise scale, detail scale, detail strength) to `WorldConfig` so they can be configured and queried.
+      - Display these parameters in the stats panel.
+    subtasks:
+      - name: Update WorldConfig
+        details:
+          - Add `noise_scale` (default 0.05), `detail_scale` (default 0.2), and `detail_strength` (default 0.2) to `WorldConfig`.
+        done: true
+      - name: Update World Struct
+        details:
+          - Add fields to `World` struct to store these values (so `Game` can read them).
+          - Update `World.init` to copy values from `config` to `World` struct and use them in generation.
+        done: true
+      - name: Update Stats Display
+        details:
+          - In `main.zig`, update the stats text string to include these new parameters.
+          - Might need to add a second line of text or resize the header area if it gets too crowded.
+        done: true
+    done: true
+
+  - name: Refactor Game Agent
+    details:
+      - Refactor `src/game.zig` to be the primary owner of the game logic and UI rendering (HUD/Header).
+      - `Game` should encapsulate `World` and handle the drawing of both the world and the UI.
+      - `main.zig` should be reduced to simple initialization and the main loop driver.
+    subtasks:
+      - name: Move draw_header to Game
+        details:
+          - Move the `draw_header` function from `src/main.zig` to `src/game.zig` (as `Game.drawHeader` or integrated into `Game.draw`).
+          - Ensure `Game` has access to necessary `World` properties (it already has `world`).
+        done: true
+      - name: Update Game.draw
+        details:
+          - Update `Game.draw` to call `drawHeader` internally or expose it.
+          - It might be better to have `Game.draw` handle the entire frame (clearing background, drawing header, drawing world).
+        done: true
+      - name: Clean up main.zig
+        details:
+          - Remove `draw_header` from `main.zig`.
+          - Update the main loop to simply call `game.draw()` (and whatever input handling `game` might need later).
+        done: true
+    done: true
+
+  - name: Show Percentages in Stats
+    details:
+      - Change the stats display in the header to show percentages for Water, Grass, and Soil instead of raw tile counts.
+      - Calculate percentages dynamically in `Game.drawHeader` or cache them in `World`.
+    subtasks:
+      - name: Calculate Percentages
+        details:
+          - In `Game.drawHeader`, calculate total tiles and the percentage for each terrain type.
+        done: true
+      - name: Update Header Text
+        details:
+          - Modify the format string in `Game.drawHeader` to display percentages (e.g., `Water: 30%`).
+        done: true
+    done: true
 
