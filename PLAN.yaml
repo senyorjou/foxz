@@ -398,3 +398,99 @@ tasks:
         done: true
     done: true
 
+  - name: Enhance Tile Data Structure
+    details:
+      - Update the Tile struct to store the necessary state for simulation (type, density, hydration).
+    subtasks:
+      - name: Add TerrainType to Tile
+        details:
+          - Modify `src/tile.zig` to store `TerrainType` (Water, Grass, Soil). Currently, it is only known during generation.
+        done: true
+      - name: Add Density Field
+        details:
+          - Add `density: f32` to `Tile`.
+          - Define max densities: Green Dark (100), Green Base (60), Green Light (30).
+          - Initialize density in `World.init` based on the chosen shade.
+        done: true
+      - name: Add Hydration Field
+        details:
+          - Add `distance_to_water: i32` to `Tile` to store how far this tile is from the nearest water source.
+        done: true
+      - name: Test Tile Data
+        details:
+          - Add a test in `src/tile.zig` or `src/world.zig` to verify that a initialized tile has the correct density and type based on the input parameters.
+        test_plan:
+          - Scope: Unit test for `Tile.init` and `World.init` logic.
+          - Coverage: Check that a Green Dark tile gets density 100, Green Base 60, etc. Check that TerrainType is stored correctly.
+        done: true
+
+  - name: Implement Hydration Mapping
+    details:
+      - Pre-calculate the distance to the nearest water tile for every tile on the map to avoid doing it every frame.
+    subtasks:
+      - name: Implement Manhattan Distance Search
+        details:
+          - In `src/world.zig`, create a `computeHydration` function called at the end of `init`.
+          - Iterate through all tiles. For each tile, search the nearby grid (or iterate all water tiles if fewer) to find the minimum Manhattan distance `abs(x1-x2) + abs(y1-y2)` to a water tile.
+          - Optimization: Iterate tiles once, if Water, add to a list. Then iterate non-water tiles and check distance against the list (or a limited radius search).
+        done: true
+      - name: Store Distances
+        details:
+          - Save the calculated distance in each tile's `distance_to_water` field.
+        done: true
+      - name: Test Hydration Mapping
+        details:
+          - Create a test in `src/world.zig` that generates a simple map (or manually constructs one) and verifies `distance_to_water` calculations.
+        test_plan:
+          - Scope: Unit test for `computeHydration` (or implicitly `init`).
+          - Coverage: Assert that a tile at (0,0) with water has dist=0. Tile at (0,1) has dist=1. Tile far away has correct Manhattan distance.
+        done: true
+
+  - name: Implement Simulation Loop (Decay)
+    details:
+      - Create the update loop that simulates the passage of time (1 day per frame).
+    subtasks:
+      - name: Create World.update
+        details:
+          - Add a `update(self: *World)` function.
+          - This function will iterate over all tiles to apply rules.
+        done: true
+      - name: Apply Decay Rule
+        details:
+          - For each Grass tile, check if `distance_to_water > 3` (Manhattan).
+          - If true, reduce `density` by 1.0.
+        done: true
+      - name: Handle State Transitions
+        details:
+          - Update the tile's visual `color` and `TerrainType` based on the new `density`.
+          - Rules: Density > 60 is Green Dark; 30 < Density <= 60 is Green Base; 0 < Density <= 30 is Green Light; Density <= 0 becomes Soil (Brown Dark).
+        done: true
+      - name: Hook into Main Loop
+        details:
+          - In `src/main.zig` (or `game.zig`), call `game.world.update()` inside the main loop.
+        done: true
+      - name: Test Simulation
+        details:
+          - Create a test where a Grass tile far from water decays over multiple updates and eventually turns to Soil.
+        test_plan:
+          - Scope: Unit test for `World.update`.
+          - Coverage: Init a world. Set a tile to Grass, dist > 3, density 10. Call update 11 times. Check type is Soil.
+        done: true
+
+  - name: Add Day Counter
+    details:
+      - Track and display the number of days passed in the simulation.
+    subtasks:
+      - name: Track Time
+        details:
+          - Add `day` field to `World` struct.
+          - Increment `day` in `World.update`.
+        done: false
+      - name: Adjust Layout
+        details:
+          - Change `World.origin.y` in `World.init` from 60 to 90 (giving 30px more space) to accommodate the new text row.
+        done: false
+      - name: Render Day
+        details:
+          - Update `Game.drawHeader` to draw "Day: [day]" at Y=60 with a new color (e.g., `rl.Color.gold` or `.raywhite`).
+        done: false

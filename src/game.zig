@@ -11,6 +11,10 @@ pub const Game = struct {
         };
     }
 
+    pub fn update(self: *Game) void {
+        self.world.update();
+    }
+
     pub fn draw(self: Game) !void {
         try self.drawHeader();
         self.world.draw();
@@ -40,5 +44,12 @@ pub const Game = struct {
             self.world.detail_strength,
         });
         rl.drawText(line2, 10, 35, 20, .pink);
+
+        // Third line: Day (Right Aligned)
+        var buffer3: [256]u8 = undefined;
+        const line3 = try std.fmt.bufPrintZ(&buffer3, "Day: {}", .{self.world.day});
+        const day_width = rl.measureText(line3, 20);
+        const day_x = self.world.width * self.world.tile_size - day_width + 20; // Align with map right edge
+        rl.drawText(line3, day_x, 10, 20, .gold);
     }
 };
